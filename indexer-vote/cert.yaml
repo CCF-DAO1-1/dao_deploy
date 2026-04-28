@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ${INDEXER_VOTE_HOSTNAME_}-cert
+spec:
+  secretName: ${INDEXER_VOTE_HOSTNAME_}-cert
+  commonName: ${INDEXER_VOTE_HOSTNAME}
+  dnsNames:
+    - ${INDEXER_VOTE_HOSTNAME}
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-dns01

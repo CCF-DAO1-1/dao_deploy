@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: dao
+    app.kubernetes.io/name: dao
+  name: dao
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: dao
+      app.kubernetes.io/name: dao
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: dao
+        app.kubernetes.io/name: dao
+    spec:
+      containers:
+        - image: ghcr.io/ccf-dao1-1/app_view:${DAO_VERSION}
+          imagePullPolicy: Always
+          env:
+            - name: PORT
+              value: '${DAO_PORT}'
+            - name: DB_URL
+              value: postgres://dao_app_testnet:***@pgm-j6cr92vg97y67rvh.pg.rds.aliyuncs.com/dao_app_testnet
+            - name: PDS
+              value: https://${PDS_HOSTNAME}
+            - name: CKB_URL
+              value: '${CKB_URL}'
+            - name: INDEXER_BIND_URL
+              value: '${INDEXER_BIND_URL}'
+            - name: INDEXER_DID_URL
+              value: '${INDEXER_DID_URL}'
+            - name: INDEXER_VOTE_URL
+              value: '${INDEXER_VOTE_URL}'
+            - name: INDEXER_DAO_URL
+              value: '${INDEXER_DAO_URL}'
+            - name: RELAYER_URL
+              value: '${RELAYER_URL}'
+            - name: CKB_NETWORK
+              value: testnet
+          name: dao
+          command: ['dao']
+          args:
+            [
+              '--log-filter',
+              'debug,hyper_util=info,sqlx=info,h2=info',
+              '--port',
+              '$(PORT)',
+              '--db-url',
+              '$(DB_URL)',
+              '--pds',
+              '$(PDS)',
+              '--ckb-url',
+              '$(CKB_URL)',
+              '--indexer-bind-url',
+              '$(INDEXER_BIND_URL)',
+              '--indexer-did-url',
+              '$(INDEXER_DID_URL)',
+              '--indexer-vote-url',
+              '$(INDEXER_VOTE_URL)',
+              '--indexer-dao-url',
+              '$(INDEXER_DAO_URL)',
+              '--relayer',
+              '$(RELAYER_URL)',
+              '--ckb-net',
+              '$(CKB_NETWORK)',
+              '--apidoc',
+            ]
+          ports:
+            - containerPort: ${DAO_PORT}
+              name: http
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 4000m
+              memory: 4096Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          volumeMounts:
+          - name: localtime
+            mountPath: /etc/localtime
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsUser: 1000
+      volumes:
+      - hostPath:
+          path: /etc/localtime
+        name: localtime
+

@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: pds
+    app.kubernetes.io/name: pds
+  name: pds
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: pds
+      app.kubernetes.io/name: pds
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: pds
+        app.kubernetes.io/name: pds
+    spec:
+      containers:
+        - image: rsky:${PDS_VERSION}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: RUST_BACKTRACE
+              value: 'full'
+            - name: LOG_ENABLED
+              value: 'true'
+            - name: LOG_LEVEL
+              value: ${LOG_LEVEL}
+            - name: PDS_ADMIN_PASSWORD
+              value: ${PDS_ADMIN_PASSWORD}
+            - name: DATABASE_URL
+              value: 'postgres://pds_testnet:***@pgm-j6cr92vg97y67rvh.pg.rds.aliyuncs.com/pds_testnet'
+            - name: PDS_BLOBSTORE_DISK_LOCATION
+              value: /pds/blobs
+            - name: PDS_BSKY_APP_VIEW_DID
+              value: did:web:${DAO_HOSTNAME}
+            - name: PDS_BSKY_APP_VIEW_URL
+              value: https://${DAO_HOSTNAME}
+            - name: PDS_ENABLE_DID_DOC_WITH_SESSION
+              value: 'true'
+            - name: PDS_HOSTNAME
+              value: ${PDS_HOSTNAME}
+            - name: PDS_INVITE_INTERVAL
+              value: '604800000'
+            - name: PDS_INVITE_REQUIRED
+              value: 'false'
+            - name: PDS_JWT_SECRET
+              value: ${PDS_JWT_SECRET}
+            - name: PDS_PORT
+              value: '${PDS_PORT}'
+            - name: PORT
+              value: '${PDS_PORT}'
+            - name: PDS_SERVICE_DID
+              value: did:web:${PDS_HOSTNAME}
+            - name: PDS_JWT_KEY_K256_PRIVATE_KEY_HEX
+              value: ${PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX}
+            - name: PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX
+              value: ${PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX}
+            - name: PDS_REPO_SIGNING_KEY_K256_PRIVATE_KEY_HEX
+              value: ${PDS_PLC_ROTATION_KEY_K256_PRIVATE_KEY_HEX}
+            - name: PDS_SERVICE_HANDLE_DOMAINS
+              value: '.${PDS_HOSTNAME}'
+            - name: AWS_ENDPOINT
+              value: '${AWS_ENDPOINT}'
+            - name: AWS_ACCESS_KEY_ID
+              value: ${AWS_ACCESS_KEY_ID}
+            - name: AWS_SECRET_ACCESS_KEY
+              value: ${AWS_SECRET_ACCESS_KEY}
+            - name: AWS_DEFAULT_REGION
+              value: ${AWS_DEFAULT_REGION}
+            - name: AWS_PROVIDE_NAME
+              value: ${AWS_PROVIDE_NAME}
+            - name: AWS_BUCKET
+              value: ${AWS_BUCKET}
+            - name: ROCKET_PORT
+              value: '${PDS_PORT}'
+            - name: ROCKET_ADDRESS
+              value: '0.0.0.0'
+            - name: INDEXER_URL
+              value: '${INDEXER_DID_URL}/'
+            - name: USER_PROFILE_URL
+              value: 'https://${HOSTNAME}/profile'
+            - name: DID_PREFIX
+              value: did:ckb
+            - name: CKB_NETWORK
+              value: ckb_testnet
+            - name: PDS_DID_PLC_URL
+              value: '${INDEXER_DID_URL}'
+            - name: PDS_REPO_BACKFILL_LIMIT_MS
+              value: '864000000'
+          name: pds
+          command:
+            - /bin/sh
+            - -c
+            - ./rsky-pds
+          ports:
+            - containerPort: ${PDS_PORT}
+              name: http
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 4000m
+              memory: 4096Mi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+          volumeMounts:
+          - name: localtime
+            mountPath: /etc/localtime
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsUser: 1000
+      volumes:
+      - hostPath:
+          path: /etc/localtime
+        name: localtime

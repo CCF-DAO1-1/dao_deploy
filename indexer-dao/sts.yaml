@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: indexer-dao
+    app.kubernetes.io/name: indexer-dao
+  name: indexer-dao
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: indexer-dao
+      app.kubernetes.io/name: indexer-dao
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: indexer-dao
+        app.kubernetes.io/name: indexer-dao
+    spec:
+      containers:
+        - image: indexer:${INDEXER_DAO_VERSION}
+          imagePullPolicy: Always
+          env:
+            # - name: LOG_LEVEL
+            #   value: trace
+            - name: LISTEN_PORT
+              value: '${INDEXER_DAO_PORT}'
+            - name: DATABASE_URL
+              value: postgres://indexer_dao_testnet:***@pgm-j6cr92vg97y67rvh.pg.rds.aliyuncs.com/indexer_dao_testnet
+            - name: CKB_NODE
+              value: https://testnet.ckb.dev
+            - name: CKB_NETWORK
+              value: ckb_testnet
+            - name: CODE_HASH
+              value: '510150477b10d6ab551a509b71265f3164e9fd4137fcb5a4322f49f03092c7c5'
+            - name: APP_MODE
+              value: dao
+            - name: START_HEIGHT
+              value: '${START_HEIGHT}'
+          name: indexer-dao
+          ports:
+            - containerPort: ${INDEXER_DAO_PORT}
+              name: http
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 4000m
+              memory: 4096Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          securityContext: {}

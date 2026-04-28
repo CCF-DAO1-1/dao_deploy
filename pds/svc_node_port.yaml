@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pds-node-port
+  labels:
+    app.kubernetes.io/instance: pds
+    app.kubernetes.io/name: pds
+spec:
+  type: NodePort
+  ports:
+    - name: http
+      port: ${PDS_PORT}
+      protocol: TCP
+      nodePort: ${PDS_PORT}
+  selector:
+    app.kubernetes.io/instance: pds
+    app.kubernetes.io/name: pds

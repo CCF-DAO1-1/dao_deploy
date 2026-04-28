@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: indexer-vote-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: 'nginx'
+  rules:
+    - host: ${INDEXER_VOTE_HOSTNAME}
+      http:
+        paths:
+          - backend:
+              service:
+                name: indexer-vote
+                port:
+                  number: ${VOTE_PORT}
+            path: /
+            pathType: ImplementationSpecific
+  tls:
+    - hosts:
+        - ${INDEXER_VOTE_HOSTNAME}
+      secretName: ${INDEXER_VOTE_HOSTNAME_}-cert

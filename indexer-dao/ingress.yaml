@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: indexer-dao-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: 'nginx'
+  rules:
+    - host: ${INDEXER_DAO_HOSTNAME}
+      http:
+        paths:
+          - backend:
+              service:
+                name: indexer-dao
+                port:
+                  number: ${INDEXER_DAO_PORT}
+            path: /
+            pathType: ImplementationSpecific
+  tls:
+    - hosts:
+        - ${INDEXER_DAO_HOSTNAME}
+      secretName: ${INDEXER_DAO_HOSTNAME_}-cert

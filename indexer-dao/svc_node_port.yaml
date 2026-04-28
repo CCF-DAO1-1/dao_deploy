@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: indexer-dao-node-port
+  labels:
+    app.kubernetes.io/instance: indexer-dao
+    app.kubernetes.io/name: indexer-dao
+spec:
+  type: NodePort
+  ports:
+    - name: indexer-dao
+      port: ${INDEXER_DAO_PORT}
+      protocol: TCP
+      nodePort: ${INDEXER_DAO_PORT}
+  selector:
+    app.kubernetes.io/instance: indexer-dao
+    app.kubernetes.io/name: indexer-dao
